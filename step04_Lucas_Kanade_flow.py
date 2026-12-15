@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def lucas_kanade(Ix, Iy, It, row, column, half=2):
+def lucas_kanade(Ix, Iy, It, row, column, half=2, check = False):
     # Lucas-Kanade on one window centred on (row, column).
     # Every pixel in the window gives one equation, Ix*u + Iy*v = -It (brightness constancy plus
     # a first-order Taylor expansion). The window has more equations than unknowns, so least
@@ -19,9 +19,10 @@ def lucas_kanade(Ix, Iy, It, row, column, half=2):
     b = -It[rows, cols].ravel()                                             # shape (25,), minus the time derivative
 
     sol = np.linalg.lstsq(A, b, rcond=None)[0]       # least squares, solved through a QR factorisation
-    sol_normal = np.linalg.solve(A.T @ A, A.T @ b)   # the same answer from the normal equations A^T A x = A^T b
-    return sol, sol_normal, A.T @ A                  # A^T A holds sum Ix^2, sum IxIy and sum Iy^2 for the window
-
+    if check:
+        sol_normal = np.linalg.solve(A.T @ A, A.T @ b)   # the same answer from the normal equations A^T A x = A^T b
+        return sol, sol_normal, A.T @ A                  # A^T A holds sum Ix^2, sum IxIy and sum Iy^2 for the window
+    return sol, None, A.T @ A
 
 if __name__ == "__main__":
     frames, fps = load_video('data/still.mov')
