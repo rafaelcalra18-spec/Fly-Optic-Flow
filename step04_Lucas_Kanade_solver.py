@@ -33,10 +33,10 @@ def lucas_kanade_solve(frames, fps, blur = True):
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
     from matplotlib.animation import FuncAnimation
-
+    
     import os
 
-    frames, fps = load_video('data/still.mov')
+    frames, fps = load_video('data/walk.mov')
 
     # Test on a known motion first: frame 0 and the same frame moved 1 px to the right, so every
     # arrow that is drawn should point right with length 1. Passed on 15 Dec, so the default is now
@@ -48,8 +48,8 @@ if __name__ == "__main__":
     # The whole clip takes several minutes, so the result is saved once and loaded on later runs.
     # Set recompute = True after changing the solver (the threshold, the blur, the mask), or the old
     # saved field is shown. float32 halves the file, about 70 MB for still.mov; data/ is not committed.
-    recompute = True
-    flow_path = 'data/lk_flow_still_2.npy'
+    recompute = False
+    flow_path = 'data/lk_flow_walk.npy'
     if not test and not recompute and os.path.exists(flow_path):
         vector_field = np.load(flow_path)
         print(f"loaded {flow_path}")

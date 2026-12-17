@@ -58,7 +58,7 @@ if __name__ == '__main__':
 
     #Plot 1: lowpass numerical vs lowpass analytical (with dirac as input)
     fps = 30 #the one used in the video
-    tau = 0.02 #seconds
+    tau = 0.02 #seconds Will overshoot for fps = 30, because alpha is bigger than 1
     x_1 = np.zeros(30)
     x_1[1:] = 1 # 0 at the first sample, then 1 from the second on (dirac's function), this is the input
     t_1 = np.arange(30) / fps # time of each sample in s
