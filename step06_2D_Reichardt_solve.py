@@ -12,29 +12,13 @@ def Reichardt_solve(frames, fps, tau):
     times = np.arange(num_frames) / fps  # time vector
 
     # Initialize arrays for the Reichardt output and lowpass filtered signals
-    R_field = np.full((frames.shape[1], frames.shape[2], frames.shape[0], 2), np.nan)
-    lpA = np.zeros((num_frames, height, width))
-    lpB = np.zeros((num_frames, height, width))
+    R_field = np.full((height, width, num_frames, 2), np.nan)  # H, W, T, 2: Rh, Rv
+    lp_frames = lowpass(frames, tau, fps) # T, H, W
+    lp_frames = np.transpose(lp_frames, (1, 2, 0)) # H, W, T
+    frames = np.transpose(frames, (1, 2, 0)) # H, W, T
 
-    for i in range(height): # R_h
-        for j in range(width-1):
-            A = frames[:, i, j]  # signal at receptor A
-            B = frames[:, i, j+1]  # signal at receptor B
-
-            lpA[:, i, j] = lowpass(A, tau, fps)
-            lpB[:, i, j+1] = lowpass(B, tau, fps)
-
-            R_field[i, j, :, 0] = lpA[:, i, j] * B - lpB[:, i, j+1] * A
-
-    for i in range(height-1): # R_v 
-        for j in range(width):
-            A = frames[:, i, j]  # signal at receptor A
-            B = frames[:, i+1, j]  # signal at receptor B
-
-            lpA[:, i, j] = lowpass(A, tau, fps)
-            lpB[:, i+1, j] = lowpass(B, tau, fps)
-
-            R_field[i, j, :, 1] = lpA[:, i, j] * B - lpB[:, i+1, j] * A
+    R_field[:, :-1, :, 0] = lp_frames[:, :-1, :] * frames[:, 1:, :] - frames[:, :-1, :] * lp_frames[:, 1:, :]
+    R_field[:-1, :, :, 1] = lp_frames[:-1, :, :] * frames[1:, :, :] - frames[:-1, :, :] * lp_frames[1:, :, :]
 
     return R_field
 

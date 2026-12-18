@@ -2,6 +2,8 @@ import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 
+from step01_load import load_video
+
 # turns a signal into a transformed output
 # the transformed output is what a neuron (pixel) stores
 # after a given signal (a visual input of brightness for example)
@@ -94,3 +96,7 @@ if __name__ == '__main__':
     for f in [1, 3, 10]:
         g_m, l_m, g_p, l_p = Gain_lag(f)
         print(f"{f:>7} {g_m:>10.3f} {g_p:>10.3f} {l_m * 1000:>14.1f} {l_p * 1000:>14.1f}")
+
+    frames, fps = load_video("data/still.mov")
+
+    print(lowpass(frames, tau=0.1, fps=30).shape)
